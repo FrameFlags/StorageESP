@@ -80,7 +80,7 @@ public class StorageESPMod implements ClientModInitializer {
             while (toggleKey.consumeClick()) {
                 enabled = !enabled;
                 if (client.player != null) {
-                    client.player.displayClientMessage(net.minecraft.network.chat.Component.literal("[StorageESP] " + (enabled ? "ON" : "OFF")), true);
+                    client.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("[StorageESP] " + (enabled ? "ON" : "OFF")));
                 }
             }
         });
