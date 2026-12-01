@@ -1,0 +1,38 @@
+name: Build Storage ESP (26.3 Fabric)
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 26.3-fabric
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Build
+        working-directory: 26.3-fabric
+        run: gradle clean build --no-daemon --stacktrace
+      - name: Verify mod JAR
+        working-directory: 26.3-fabric
+        run: |
+          ls -la build/libs/
+          if ! ls build/libs/storageesp-*.jar >/dev/null 2>&1; then
+            echo "FAIL: mod JAR not found"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StorageESP-26.3-fabric
+          path: 26.3-fabric/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
