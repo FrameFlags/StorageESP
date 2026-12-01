@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "storageesp",
+  "version": "${version}",
+  "name": "Storage ESP",
+  "description": "Allows u to see storage blocks like chests, barrels, furnaces, etc through blocks. Client-side only.",
+  "authors": ["Itamio"],
+  "contact": { "homepage": "https://github.com/FrameFlags/StorageESP" },
+  "license": "MIT",
+  "icon": "assets/storageesp/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [ "itamio.storageesp.StorageESPMod" ]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "26.3",
+    "fabric-api": "*"
+  }
+}
