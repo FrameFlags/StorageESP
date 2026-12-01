@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -44,7 +45,7 @@ public class StorageESPMod implements ClientModInitializer {
     private static void add(String id) {
         try {
             Identifier rl = Identifier.fromNamespaceAndPath("minecraft", id);
-            BlockEntityType<?> type = BuiltInRegistries.BLOCK_ENTITY_TYPE.get(rl);
+            BlockEntityType<?> type = BuiltInRegistries.BLOCK_ENTITY_TYPE.get(rl).map(Holder.Reference::value).orElse(null);
             if (type != null) STORAGE_TYPES.add(type);
         } catch (Exception ignored) {}
     }
