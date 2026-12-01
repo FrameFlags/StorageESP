@@ -16,6 +16,14 @@ loom {
     }
 }
 
+sourceSets {
+    main {
+        java {
+            srcDir '../common/src/main/java'
+        }
+    }
+}
+
 
 repositories { }
 

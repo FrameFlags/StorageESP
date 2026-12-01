@@ -1,20 +1,33 @@
 # Storage ESP
 
-Allows u to see storage blocks like chests, barrels, furnaces, etc through blocks.
+Client-side mod that highlights storage blocks through walls (chests, barrels, furnaces, ender chests, shulkers, etc.) to help locate spawners/bases/loot rooms. 
 
-Client-side only. Locate spawners under ground, ancient cities, and spot your
-friends' base on your own server.
+**Faithful standalone port** of the StorageESP behavior from [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) (Copyright (c) Meteor Development), adapted for standalone Fabric/Forge/NeoForge across supported Minecraft versions. This project is licensed under **GPL-3.0** to comply with Meteor's license.
 
-Currently built for Minecraft 26.3 (Fabric) — the version Meteor Client targets.
+## Features (faithful behavior target)
+- Storage block highlighting through walls
+- Box outline rendering (and side fill where supported)
+- Tracers
+- Fade distance
+- Opened-container tracking / hide-opened / opened color
+- Per-type colors (chest, trapped chest, barrel, shulker, ender chest, other)
+- Toggle key
 
-## Features (v1)
-- Through-wall outlines of storage block entities.
-- Tracers to each storage block.
-- Configurable storage type set (chests, barrels, shulkers, furnaces, hoppers, dispensers, droppers, brewing stands, chiseled bookshelves, decorated pots, crafters).
+## Supported matrix
+- 1.12.2 Forge
+- 1.20.1 Fabric, Forge
+- 1.21.1 Fabric, Forge, NeoForge
+- 1.21.4 Fabric, NeoForge
+- 1.21.8 Fabric, NeoForge
+- 1.21.10 Fabric, NeoForge
+- 1.21.11 Fabric, NeoForge
+- 26.3 Fabric, Forge, NeoForge
 
-## Status
-Rendering uses Fabric's modern LevelRenderEvents API (no raw OpenGL). Shader/glow
-mode is deferred to a later phase.
+## Build/Test policy
+All compilation, tests, and launch/runtime verification run on **GitHub Actions only**. No local compile/test/launch.
 
-## License
-MIT
+## Attribution / License
+- Inspired by and behavior-ported from Meteor Client StorageESP module.
+- Meteor Client: https://github.com/MeteorDevelopment/meteor-client
+- Copyright (c) Meteor Development
+- License: GNU GPL v3.0 (see `LICENSE`)

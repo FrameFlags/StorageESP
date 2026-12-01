@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'no-tree-punching-26.3-fabric'
+rootProject.name = 'storageesp-26.3-fabric'
