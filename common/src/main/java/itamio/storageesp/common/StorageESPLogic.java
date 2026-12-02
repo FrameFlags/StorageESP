@@ -27,15 +27,27 @@ public final class StorageESPLogic {
 
     public static int applyFade(int argb, double a) {
         int alpha = (int) (StorageESPState.a(argb) * a);
-        return StorageESPState.withAlpha(argb, Math.max(0, Math.min(255, alpha)));
+        return StorageESPState.withAlpha(argb, alpha);
     }
 
     public static int applySideOpacity(int argb, double a, int fillOpacity) {
         int alpha = (int) (fillOpacity * a);
-        return StorageESPState.withAlpha(argb, Math.max(0, Math.min(255, alpha)));
+        return StorageESPState.withAlpha(argb, alpha);
     }
 
     public static boolean hasOpenedOverride(int openedColor) {
         return StorageESPState.a(openedColor) > 0;
+    }
+
+    public static int lineColor(int baseColor, boolean interacted, int openedColor) {
+        return (interacted && hasOpenedOverride(openedColor)) ? openedColor : baseColor;
+    }
+
+    public static boolean drawLines(StorageESPState.ShapeMode mode) {
+        return mode == StorageESPState.ShapeMode.Lines || mode == StorageESPState.ShapeMode.Both;
+    }
+
+    public static boolean drawSides(StorageESPState.ShapeMode mode) {
+        return mode == StorageESPState.ShapeMode.Sides || mode == StorageESPState.ShapeMode.Both;
     }
 }

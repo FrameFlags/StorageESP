@@ -38,31 +38,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import itamio.storageesp.common.StorageESPLogic;
+import itamio.storageesp.common.StorageESPState;
 
 import java.lang.reflect.Field;
 import java.util.*;
 
 public class StorageESPMod implements ClientModInitializer {
     private static final Set<BlockEntityType<?>> STORAGE_TYPES = new HashSet<>();
-    private static final Set<BlockPos> INTERACTED = new HashSet<>();
     private static KeyMapping toggleKey;
     private static Field blockEntitiesField;
 
-    // Faithful defaults from Meteor StorageESP
-    private static boolean enabled = true;
-    private static boolean tracers = false;
-    private static String shapeMode = "Both"; // Lines, Sides, Both
-    private static int fillOpacity = 50;
-    private static double fadeDistance = 6.0;
-    private static boolean hideOpened = false;
-    private static int openedColor = argb(203, 90, 203, 0);
-
-    private static int chestColor = argb(255, 160, 0, 255);
-    private static int trappedChestColor = argb(255, 0, 0, 255);
-    private static int barrelColor = argb(255, 160, 0, 255);
-    private static int shulkerColor = argb(255, 160, 0, 255);
-    private static int enderChestColor = argb(120, 0, 255, 255);
-    private static int otherColor = argb(140, 140, 140, 255);
+    // Runtime delegates to shared faithful defaults; this variant renders Box-equivalent output.
+    // Meteor defaults: mode=Shader, tracers=false, shapeMode=Both, fillOpacity=50, outlineWidth=1,
+    // glowMultiplier=3.5, fadeDistance=6, hideOpened=false, openedColor alpha=0.
 
     static {
         try {
@@ -78,9 +67,9 @@ public class StorageESPMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
-                enabled = !enabled;
+                StorageESPState.enabled = !StorageESPState.enabled;
                 if (client.player != null) {
-                    client.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("[StorageESP] " + (enabled ? "ON" : "OFF")));
+                    client.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("[StorageESP] " + (StorageESPState.enabled ? "ON" : "OFF")));
                 }
             }
         });
@@ -91,7 +80,7 @@ public class StorageESPMod implements ClientModInitializer {
             BlockEntity be = world.getBlockEntity(pos);
             if (be == null) return InteractionResult.PASS;
             if (isStorage(be)) {
-                INTERACTED.add(pos.immutable());
+                StorageESPState.interacted.add(pos.immutable());
                 if (be instanceof ChestBlockEntity) {
                     BlockState state = be.getBlockState();
                     if (state.hasProperty(ChestBlock.TYPE)) {
@@ -99,7 +88,7 @@ public class StorageESPMod implements ClientModInitializer {
                         if (chestType != ChestType.SINGLE && (state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST))) {
                             Direction facing = state.getValue(ChestBlock.FACING);
                             BlockPos other = pos.relative(chestType == ChestType.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
-                            INTERACTED.add(other.immutable());
+                            StorageESPState.interacted.add(other.immutable());
                         }
                     }
                 }
@@ -111,7 +100,11 @@ public class StorageESPMod implements ClientModInitializer {
     }
 
     private static void registerTypes() {
-        for (String id : new String[]{"chest","trapped_chest","ender_chest","barrel","shulker_box","furnace","blast_furnace","smoker","hopper","dispenser","dropper","brewing_stand","chiseled_bookshelf","decorated_pot","crafter"}) {
+        // Faithful to Meteor STORAGE_BLOCKS defaults for modern versions.
+        for (String id : new String[]{
+            "barrel","blast_furnace","brewing_stand","campfire","chest","chiseled_bookshelf","crafter",
+            "dispenser","decorated_pot","dropper","ender_chest","furnace","hopper","shulker_box","smoker","trapped_chest"
+        }) {
             try {
                 Identifier rl = Identifier.fromNamespaceAndPath("minecraft", id);
                 BuiltInRegistries.BLOCK_ENTITY_TYPE.get(rl).map(Holder.Reference::value).ifPresent(STORAGE_TYPES::add);
@@ -124,18 +117,18 @@ public class StorageESPMod implements ClientModInitializer {
     }
 
     private static int getColor(BlockEntity be) {
-        if (be instanceof TrappedChestBlockEntity) return trappedChestColor;
-        if (be instanceof ChestBlockEntity) return chestColor;
-        if (be instanceof BarrelBlockEntity) return barrelColor;
-        if (be instanceof ShulkerBoxBlockEntity) return shulkerColor;
-        if (be instanceof EnderChestBlockEntity) return enderChestColor;
-        return otherColor;
+        if (be instanceof TrappedChestBlockEntity) return StorageESPState.trappedChestColor;
+        if (be instanceof ChestBlockEntity) return StorageESPState.chestColor;
+        if (be instanceof BarrelBlockEntity) return StorageESPState.barrelColor;
+        if (be instanceof ShulkerBoxBlockEntity) return StorageESPState.shulkerColor;
+        if (be instanceof EnderChestBlockEntity) return StorageESPState.enderChestColor;
+        return StorageESPState.otherColor;
     }
 
     @SuppressWarnings("unchecked")
     private static void render(LevelRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
-        if (!enabled || mc.level == null || mc.player == null) return;
+        if (!StorageESPState.enabled || mc.level == null || mc.player == null) return;
 
         Vec3 camera = context.levelState().cameraRenderState.pos;
         PoseStack matrices = context.poseStack();
@@ -143,8 +136,8 @@ public class StorageESPMod implements ClientModInitializer {
         matrices.translate(-camera.x, -camera.y, -camera.z);
 
         Vec3 origin = new Vec3(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
-        boolean lines = shapeMode.equalsIgnoreCase("Lines") || shapeMode.equalsIgnoreCase("Both");
-        boolean sides = shapeMode.equalsIgnoreCase("Sides") || shapeMode.equalsIgnoreCase("Both");
+        boolean lines = StorageESPLogic.drawLines(StorageESPState.shapeMode);
+        boolean sides = StorageESPLogic.drawSides(StorageESPState.shapeMode);
 
         int rd = mc.options.renderDistance().get();
         int px = mc.player.getBlockX() >> 4;
@@ -160,30 +153,28 @@ public class StorageESPMod implements ClientModInitializer {
                     for (BlockEntity be : map.values()) {
                         if (!isStorage(be)) continue;
                         BlockPos pos = be.getBlockPos();
-                        boolean interacted = INTERACTED.contains(pos);
-                        if (interacted && hideOpened) continue;
+                        boolean interacted = StorageESPState.interacted.contains(pos);
+                        if (!StorageESPLogic.shouldRender(interacted, StorageESPState.hideOpened)) continue;
 
-                        int baseColor = getColor(be);
-                        if (interacted && a(openedColor) > 0) baseColor = openedColor;
+                        int baseColor = StorageESPLogic.lineColor(getColor(be), interacted, StorageESPState.openedColor);
 
                         double distSq = mc.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-                        double fadeSq = fadeDistance * fadeDistance;
-                        double alphaFactor = fadeSq <= 0 ? 1.0 : Math.min(1.0, distSq / fadeSq);
-                        if (alphaFactor < 0.075) continue;
+                        double alphaFactor = StorageESPLogic.fadeAlpha(distSq, StorageESPState.fadeDistance);
+                        if (!StorageESPLogic.isVisibleAlpha(alphaFactor)) continue;
 
-                        int lineColor = withAlpha(baseColor, (int) (a(baseColor) * alphaFactor));
-                        int sideColor = withAlpha(baseColor, (int) (fillOpacity * alphaFactor));
+                        int lineColor = StorageESPLogic.applyFade(baseColor, alphaFactor);
+                        int sideColor = StorageESPLogic.applySideOpacity(baseColor, alphaFactor, StorageESPState.fillOpacity);
                         AABB box = getBox(be, pos);
 
                         context.submitNodeCollector().submitCustomGeometry(matrices, RenderTypes.linesTranslucentNoDepthWrite(), (pose, buffer) -> {
                             if (lines) drawBoxEdges(pose, buffer, box, lineColor);
-                            if (tracers) {
+                            if (StorageESPState.tracers) {
                                 Vec3 center = box.getCenter();
                                 buffer.addVertex(pose, (float) origin.x, (float) origin.y, (float) origin.z).setColor(lineColor);
                                 buffer.addVertex(pose, (float) center.x, (float) center.y, (float) center.z).setColor(lineColor);
                             }
                         });
-                        if (sides && a(sideColor) > 0) {
+                        if (sides && colorA(sideColor) > 0) {
                             context.submitNodeCollector().submitCustomGeometry(matrices, RenderTypes.debugQuads(), (pose, buffer) -> {
                                 drawFilledBox(pose, buffer, box, sideColor);
                             });
@@ -255,7 +246,5 @@ public class StorageESPMod implements ClientModInitializer {
         b.addVertex(pose,x2,y2,z2).setColor(c);
     }
 
-    private static int argb(int r,int g,int b,int a){ return ((a&255)<<24)|((r&255)<<16)|((g&255)<<8)|(b&255); }
-    private static int a(int c){ return (c>>>24)&255; }
-    private static int withAlpha(int c,int a){ return (c&0x00FFFFFF)|((a&255)<<24); }
+    static int colorA(int c) { return (c >>> 24) & 255; }
 }
