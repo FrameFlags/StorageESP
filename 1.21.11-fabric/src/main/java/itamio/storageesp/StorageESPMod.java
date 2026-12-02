@@ -19,11 +19,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -40,7 +40,7 @@ import java.util.*;
 
 public class StorageESPMod implements ClientModInitializer {
     private static final Set<BlockEntityType<?>> STORAGE_TYPES = new HashSet<>();
-    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ResourceLocation.fromNamespaceAndPath("storageesp", "main"));
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath("storageesp", "main"));
     private static KeyMapping toggleKey;
 
     @Override
@@ -78,7 +78,7 @@ public class StorageESPMod implements ClientModInitializer {
     private static void registerTypes() {
         for (String id : new String[]{"barrel","blast_furnace","brewing_stand","campfire","chest","chiseled_bookshelf","crafter","dispenser","decorated_pot","dropper","ender_chest","furnace","hopper","shulker_box","smoker","trapped_chest"}) {
             try {
-                ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("minecraft", id);
+                Identifier rl = Identifier.fromNamespaceAndPath("minecraft", id);
                 BlockEntityType<?> type = BuiltInRegistries.BLOCK_ENTITY_TYPE.get(rl);
                 if (type != null) STORAGE_TYPES.add(type);
             } catch (Exception ignored) {}
@@ -102,7 +102,7 @@ public class StorageESPMod implements ClientModInitializer {
         if (!StorageESPState.enabled || mc.level == null || mc.player == null) return;
         PoseStack matrices = context.matrices();
         if (matrices == null) return;
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().position();
         matrices.pushPose();
         matrices.translate(-camera.x, -camera.y, -camera.z);
         Vec3 origin = new Vec3(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
@@ -111,8 +111,8 @@ public class StorageESPMod implements ClientModInitializer {
         int rd = mc.options.renderDistance().get();
         int px = mc.player.getBlockX() >> 4;
         int pz = mc.player.getBlockZ() >> 4;
-        VertexConsumer lineBuf = context.consumers().getBuffer(RenderType.lines());
-        VertexConsumer sideBuf = context.consumers().getBuffer(RenderType.debugQuads());
+        VertexConsumer lineBuf = context.consumers().getBuffer(RenderTypes.lines());
+        VertexConsumer sideBuf = context.consumers().getBuffer(RenderTypes.debugQuads());
         for (int cx = px - rd; cx <= px + rd; cx++) {
             for (int cz = pz - rd; cz <= pz + rd; cz++) {
                 try {
