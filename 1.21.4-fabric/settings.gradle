@@ -1,9 +1,9 @@
 pluginManagement {
- repositories {
-  maven { name='Fabric'; url='https://maven.fabricmc.net/' }
-  maven { name='MinecraftForge'; url='https://maven.minecraftforge.net/' }
-  maven { url='https://maven.neoforged.net/releases' }
-  mavenCentral(); gradlePluginPortal()
- }
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
 }
-rootProject.name = 'tooldurabilitynote-1.21.4-fabric'
+rootProject.name = 'storageesp-1.21.4-fabric'
