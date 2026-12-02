@@ -79,7 +79,7 @@ public class StorageESPMod implements ClientModInitializer {
         for (String id : new String[]{"barrel","blast_furnace","brewing_stand","campfire","chest","chiseled_bookshelf","crafter","dispenser","decorated_pot","dropper","ender_chest","furnace","hopper","shulker_box","smoker","trapped_chest"}) {
             try {
                 Identifier rl = Identifier.fromNamespaceAndPath("minecraft", id);
-                BuiltInRegistries.BLOCK_ENTITY_TYPE.get(rl).ifPresent(STORAGE_TYPES::add);
+                BuiltInRegistries.BLOCK_ENTITY_TYPE.get(rl).ifPresent(ref -> STORAGE_TYPES.add(ref.value()));
             } catch (Exception ignored) {}
         }
     }
