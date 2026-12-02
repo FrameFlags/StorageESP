@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "storageesp",
+  "version": "${version}",
+  "name": "Storage ESP",
+  "description": "Client-side storage ESP. Faithful standalone port of Meteor Client StorageESP behavior. GPL-3.0.",
+  "authors": [
+    "Itamio"
+  ],
+  "contact": {
+    "homepage": "https://github.com/FrameFlags/StorageESP",
+    "sources": "https://github.com/FrameFlags/StorageESP"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "assets/storageesp/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "itamio.storageesp.StorageESPMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "fabric-api": "*"
+  }
+}
