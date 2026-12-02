@@ -19,7 +19,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,25 +36,17 @@ import org.lwjgl.glfw.GLFW;
 import itamio.storageesp.common.StorageESPLogic;
 import itamio.storageesp.common.StorageESPState;
 
-import java.lang.reflect.Field;
 import java.util.*;
 
 public class StorageESPMod implements ClientModInitializer {
     private static final Set<BlockEntityType<?>> STORAGE_TYPES = new HashSet<>();
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ResourceLocation.fromNamespaceAndPath("storageesp", "main"));
     private static KeyMapping toggleKey;
-    private static Field blockEntitiesField;
-
-    static {
-        try {
-            blockEntitiesField = net.minecraft.world.level.chunk.LevelChunk.class.getDeclaredField("blockEntities");
-            blockEntitiesField.setAccessible(true);
-        } catch (Exception ignored) {}
-    }
 
     @Override
     public void onInitializeClient() {
         registerTypes();
-        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.storageesp.toggle", GLFW.GLFW_KEY_O, "category.storageesp"));
+        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.storageesp.toggle", GLFW.GLFW_KEY_O, CATEGORY));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 StorageESPState.enabled = !StorageESPState.enabled;
@@ -108,9 +100,9 @@ public class StorageESPMod implements ClientModInitializer {
     private static void render(WorldRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (!StorageESPState.enabled || mc.level == null || mc.player == null) return;
-        PoseStack matrices = context.matrixStack();
+        PoseStack matrices = context.matrices();
         if (matrices == null) return;
-        Vec3 camera = context.camera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
         matrices.pushPose();
         matrices.translate(-camera.x, -camera.y, -camera.z);
         Vec3 origin = new Vec3(mc.player.getX(), mc.player.getEyeY(), mc.player.getZ());
@@ -125,8 +117,8 @@ public class StorageESPMod implements ClientModInitializer {
             for (int cz = pz - rd; cz <= pz + rd; cz++) {
                 try {
                     var chunk = mc.level.getChunk(cx, cz);
-                    if (chunk == null || blockEntitiesField == null) continue;
-                    Map<BlockPos, BlockEntity> map = (Map<BlockPos, BlockEntity>) blockEntitiesField.get(chunk);
+                    if (chunk == null) continue;
+                    Map<BlockPos, BlockEntity> map = chunk.getBlockEntities();
                     if (map == null) continue;
                     for (BlockEntity be : map.values()) {
                         if (!isStorage(be)) continue;
@@ -144,7 +136,7 @@ public class StorageESPMod implements ClientModInitializer {
                         if (lines) drawBoxEdges(pose, lineBuf, box, lineColor);
                         if (StorageESPState.tracers) {
                             Vec3 c = box.getCenter();
-                            line(lineBuf, pose, (float)(origin.x-camera.x), (float)(origin.y-camera.y), (float)(origin.z-camera.z), (float)c.x, (float)c.y, (float)c.z, lineColor);
+                            line(lineBuf, pose, (float)origin.x, (float)origin.y, (float)origin.z, (float)c.x, (float)c.y, (float)c.z, lineColor);
                         }
                         if (sides && colorA(sideColor) > 0) drawFilledBox(pose, sideBuf, box, sideColor);
                     }
